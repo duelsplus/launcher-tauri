@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import { invoke } from "@tauri-apps/api/core";
 import { getVersion } from "@tauri-apps/api/app";
 
 import type { Config } from "@/types/config";
@@ -16,19 +15,14 @@ import type { Theme } from "../theme-provider";
 import { SettingButton } from "../settings/button";
 import { RpcCustomizeDialog } from "@/components/dialogs/rpc-customize";
 import { SettingInput } from "../settings/input";
-import { User, hasPerm } from "@/lib/perm";
-import { getToken } from "@/lib/token";
+import { hasPerm } from "@/lib/perm";
+import { useUser } from "@/lib/store";
 import { RestartPendingDialog } from "../dialogs/restart-pending";
 import { EnableBetaDialog } from "../dialogs/enable-beta";
 import { Skeleton } from "../ui/skeleton";
 
-type ApiResponse<T> = {
-  success: boolean;
-  data: T;
-};
-
 export function Settings() {
-  const [user, setUser] = useState<User | null>(null);
+  const user = useUser((s) => s.user);
   const [config, setConfig] = useState<Config | null>(null);
   const [version, setVersion] = useState("");
   const [savingKey, setSavingKey] = useState<keyof Config | null>(null);
@@ -38,14 +32,6 @@ export function Settings() {
   const [pendingBetaValue, setPendingBetaValue] = useState<boolean | null>(
     null,
   );
-
-  useEffect(() => {
-    invoke<ApiResponse<User>>("get_user", {
-      token: getToken(),
-    })
-      .then((u) => setUser(u.data))
-      .catch(() => setUser(null));
-  }, []);
 
   const { theme: currentTheme, setTheme: setAppTheme } = useTheme();
   const [theme, setTheme] = useState<Theme>(() => {

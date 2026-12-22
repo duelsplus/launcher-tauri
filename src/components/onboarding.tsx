@@ -10,6 +10,7 @@ import { useTheme } from "@/components/theme-provider";
 import { setToken as setCachedToken } from "@/lib/token";
 import { startDiscordAuth } from "@/lib/discord";
 import { Ripple } from "m3-ripple";
+import { useUser } from "@/lib/store";
 
 type OnboardingProps = {
   open: boolean;
@@ -109,6 +110,7 @@ export function Onboarding({ open, onFinish }: OnboardingProps) {
         await invoke("save_token", { token });
         setHasValidToken(true);
         setCachedToken(token);
+        void useUser.getState().refresh();
         setStep("theme"); //switch to import once implemented
       } else {
         throw new Error();
@@ -128,6 +130,7 @@ export function Onboarding({ open, onFinish }: OnboardingProps) {
         setToken(result.token);
         setCachedToken(result.token);
         setHasValidToken(true);
+        void useUser.getState().refresh();
         setStep("theme");
       }
     } catch (err) {

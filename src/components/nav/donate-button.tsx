@@ -1,5 +1,4 @@
-import { useState, useEffect } from "react";
-import { invoke } from "@tauri-apps/api/core";
+import { useState } from "react";
 import {
   UserIcon,
   SignOutIcon,
@@ -16,28 +15,12 @@ import {
   PopoverContent,
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
-import { getToken, setToken } from "@/lib/token";
-import { useOnboarding } from "@/lib/onboarding";
-import { Skeleton } from "../ui/skeleton";
 import { DonationsDialog } from "../dialogs/donations";
-import { User, hasPerm } from "@/lib/perm";
-
-type ApiResponse<T> = {
-  success: boolean;
-  data: T;
-};
+import { useUser } from "@/lib/store";
 
 export function DonateButton() {
-  const [user, setUser] = useState<User | null>(null);
+  const user = useUser((s) => s.user);
   const [dialogOpen, setDialogOpen] = useState(false);
-
-  useEffect(() => {
-    invoke<ApiResponse<User>>("get_user", {
-      token: getToken(),
-    })
-      .then((u) => setUser(u.data))
-      .catch(() => setUser(null));
-  }, []);
 
   return (
     <>

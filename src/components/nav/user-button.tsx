@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import {
   UserIcon,
@@ -15,16 +15,12 @@ import {
   PopoverContent,
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
-import { getToken, setToken } from "@/lib/token";
+import { setToken } from "@/lib/token";
 import { useOnboarding } from "@/lib/onboarding";
 import { Skeleton } from "../ui/skeleton";
-import { User, Perm } from "@/lib/perm";
+import { Perm } from "@/lib/perm";
 import { Ripple } from "m3-ripple";
-
-type ApiResponse<T> = {
-  success: boolean;
-  data: T;
-};
+import { useUser } from "@/lib/store";
 
 const badOrder = ["divine", "celestial"];
 const badLabels: Record<string, string> = {
@@ -55,18 +51,11 @@ function getBadgeVariant(perms: Perm[]): "divine" | "celestial" | "fallback" {
 }
 
 export function UserButton() {
-  const [user, setUser] = useState<User | null>(null);
+  const user = useUser((s) => s.user);
+  const clearUser = useUser((s) => s.clear);
   const [copied, setCopied] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const { setOnboarded } = useOnboarding();
-
-  useEffect(() => {
-    invoke<ApiResponse<User>>("get_user", {
-      token: getToken(),
-    })
-      .then((u) => setUser(u.data))
-      .catch(() => setUser(null));
-  }, []);
 
   const handleCopy = () => {
     if (!user) return;
@@ -84,6 +73,7 @@ export function UserButton() {
       }
       await invoke("delete_token");
       setToken(null);
+      clearUser();
       setOnboarded(false);
     } catch (err) {
       console.error(err);

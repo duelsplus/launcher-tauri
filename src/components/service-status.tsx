@@ -10,18 +10,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "./ui/button";
-import { getToken } from "@/lib/token";
-
-type ApiResponse<T> = {
-  success: boolean;
-  data: T;
-};
-
-type User = {
-  id: string;
-  username: string;
-  isBanned: boolean;
-};
+import { useUser } from "@/lib/store";
 
 type StatusType = "error" | "warning" | "info";
 
@@ -82,17 +71,9 @@ const COLOR = {
 } as const;
 
 export default function ServiceStatus() {
-  const [user, setUser] = useState<User | null>(null);
+  const user = useUser((s) => s.user);
   const [messages, setMessages] = useState<StatusMessage[]>([]);
   const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    invoke<ApiResponse<User>>("get_user", {
-      token: getToken(),
-    })
-      .then((u) => setUser(u.data))
-      .catch(() => setUser(null));
-  }, []);
 
   useEffect(() => {
     const check = async () => {

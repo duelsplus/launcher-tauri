@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { config as configApi } from "@/lib/config";
-import { User, hasPerm } from "@/lib/perm";
-import { getToken } from "@/lib/token";
+import { hasPerm } from "@/lib/perm";
+import { useUser } from "@/lib/store";
 import { defaultSettings } from "@/settings/defaults";
 import {
   Dialog,
@@ -13,11 +13,6 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { LockSimpleIcon } from "@phosphor-icons/react";
-
-type ApiResponse<T> = {
-  success: boolean;
-  data: T;
-};
 
 type RpcImageItem = {
   key: string;
@@ -155,7 +150,7 @@ export function RpcCustomizeDialog({
 }: RpcCustomizeDialogProps) {
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<string>("fill");
-  const [user, setUser] = useState<User | null>(null);
+  const user = useUser((s) => s.user);
 
   const isVeryCool =
     hasPerm(user, "celestial") ||
@@ -167,14 +162,6 @@ export function RpcCustomizeDialog({
     hasPerm(user, "divine") ||
     hasPerm(user, "developer") ||
     hasPerm(user, "admin");
-
-  useEffect(() => {
-    invoke<ApiResponse<User>>("get_user", {
-      token: getToken(),
-    })
-      .then((u) => setUser(u.data))
-      .catch(() => setUser(null));
-  }, []);
 
   useEffect(() => {
     if (!open) return;

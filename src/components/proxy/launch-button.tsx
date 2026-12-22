@@ -17,13 +17,13 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { getToken } from "@/lib/token";
 import { useLogs } from "@/lib/proxy-logs";
 import { useTabs } from "@/lib/tabs";
 import { config } from "@/lib/config";
 import { ProxyErrorDialog } from "../dialogs/proxy-error";
 import type { ProxyError } from "@/types/proxy";
 import { notify } from "@/lib/notification";
+import { useUser } from "@/lib/store";
 
 type ProxyStatusEvent =
   | { status: "checking" }
@@ -47,17 +47,6 @@ type ProxyState =
   | "stopping"
   | "stopped";
 
-type ApiResponse<T> = {
-  success: boolean;
-  data: T;
-};
-
-type User = {
-  id: string;
-  username: string;
-  isBanned: boolean;
-};
-
 type LaunchButtonProps = {
   isBeta?: boolean;
 };
@@ -69,16 +58,8 @@ export function LaunchButton({ isBeta = false }: LaunchButtonProps) {
   const [hovered, setHovered] = useState(false);
   const [statusText, setStatusText] = useState<string | null>(null);
   const [progress, setProgress] = useState<DownloadProgress | null>(null);
-  const [user, setUser] = useState<User | null>(null);
+  const user = useUser((s) => s.user);
   const { activeTab, toggleTab } = useTabs();
-
-  useEffect(() => {
-    invoke<ApiResponse<User>>("get_user", {
-      token: getToken(),
-    })
-      .then((u) => setUser(u.data))
-      .catch(() => setUser(null));
-  }, []);
 
   useEffect(() => {
     invoke<boolean>("get_proxy_status")

@@ -11,7 +11,6 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 import { motion, AnimatePresence } from "framer-motion";
-import { getToken } from "@/lib/token";
 
 import {
   BugIcon,
@@ -30,17 +29,6 @@ type Release = {
   isLatest: boolean;
   changelog: string;
   whatsNew: string[];
-};
-
-type ApiResponse<T> = {
-  success: boolean;
-  data: T;
-};
-
-type User = {
-  id: string;
-  username: string;
-  isBanned: boolean;
 };
 
 export function renderMarkdown(text: string) {
@@ -156,16 +144,6 @@ export function WhatsNew() {
   const [selected, setSelected] = useState<Release | null>(null);
   const [page, setPage] = useState(0); //zero‑based
   const itemsPerPage = 6;
-  const [user, setUser] = useState<User | null>(null);
-
-  useEffect(() => {
-    invoke<ApiResponse<User>>("get_user", {
-      token: getToken(),
-    })
-      .then((u) => setUser(u.data))
-      .catch(() => setUser(null));
-  }, []);
-
   const totalPages = Math.ceil(releases.length / itemsPerPage);
   const pageItems = releases.slice(
     page * itemsPerPage,
